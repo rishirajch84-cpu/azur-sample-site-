@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+  SPAM
+}
+
+enum RequestStatus {
+  PENDING
+  CONTACTED
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum EnquiryType {
+  GENERAL
+  SPECIFICATIONS
+  PRICING
+  CONFIGURATION
+  DELIVERY
+  OTHER
+}
+
+enum SubscriberStatus {
+  ACTIVE
+  UNSUBSCRIBED
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+}
+
+model VehicleEnquiry {
+  id          String        @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  vehicleSlug String
+  enquiryType EnquiryType   @default(GENERAL)
+  message     String?
+  status      RequestStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([vehicleSlug, createdAt])
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+}
+
+model TestDriveRequest {
+  id            String        @id @default(cuid())
+  name          String
+  email         String
+  phone         String
+  vehicleSlug   String
+  preferredDate DateTime      @db.Date
+  preferredTime String?
+  location      String?
+  status        RequestStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([vehicleSlug, preferredDate])
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+}
+
+model NewsletterSubscriber {
+  id               String           @id @default(cuid())
+  email            String           @unique
+  consent          Boolean
+  status           SubscriberStatus @default(ACTIVE)
+  unsubscribeToken String           @unique @default(cuid())
+  subscribedAt     DateTime         @default(now())
+  unsubscribedAt   DateTime?
+
+  @@index([status])
+}
